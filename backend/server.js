@@ -23,8 +23,16 @@ app.use(
 );
 app.use(express.json());
 
-// In production, refuse DB-dependent API requests if MongoDB is disconnected
-app.use("/api", (req, res, next) => {
+// Ensure MongoDB connection is initialized (supports both Render and serverless runtimes)
+app.use("/api", async (req, res, next) => {
+  if (!isDbConnected() && process.env.MONGO_URI) {
+    try {
+      await connectDB();
+    } catch {
+      // Handled below based on environment
+    }
+  }
+
   if (req.path === "/health") {
     return next();
   }
