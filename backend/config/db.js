@@ -1,15 +1,32 @@
 const mongoose = require("mongoose");
 
-const connectDB = async () => {
-  try {
-    await mongoose.connect(process.env.MONGO_URI);
+const isProduction = () => process.env.NODE_ENV === "production";
 
-    console.log("✅ MongoDB Connected Successfully");
+const connectDB = async () => {
+  if (!process.env.MONGO_URI) {
+    if (isProduction()) {
+      throw new Error("MONGO_URI is required in production.");
+    }
+    console.warn("MONGO_URI not set; using local development in-memory storage.");
+    return false;
+  }
+
+  try {
+    await mongoose.connect(process.env.MONGO_URI, {
+      serverSelectionTimeoutMS: 5000,
+    });
+    console.log("MongoDB Connected Successfully");
+    return true;
   } catch (error) {
-    console.error("❌ MongoDB Connection Failed");
-    console.error(error.message);
-    process.exit(1);
+    if (isProduction()) {
+      console.error("MongoDB Connection Failed in production:", error.message);
+      throw error;
+    }
+    console.warn("MongoDB Connection Failed, using local development in-memory storage:", error.message);
+    return false;
   }
 };
 
-module.exports = connectDB;
+const isDbConnected = () => mongoose.connection.readyState === 1;
+
+module.exports = { connectDB, isDbConnected, isProduction };

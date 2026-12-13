@@ -1,87 +1,102 @@
-import { FaExclamationTriangle, FaMapMarkerAlt, FaClock } from "react-icons/fa";
+import { Link } from "react-router-dom";
+import { FiAlertTriangle, FiCheckCircle, FiClock, FiMapPin } from "react-icons/fi";
 
-function ReportsCard() {
+function severityBadge(report) {
+  if (report.type === "safe" || report.severity === "Safe") {
+    return "bg-[#e3f1fd] text-[#2a6ea6]";
+  }
+  if (report.severity === "High") {
+    return "bg-[#f9dce8] text-[#b42748]";
+  }
+  if (report.severity === "Low") {
+    return "bg-[#fdece2] text-[#b85a34]";
+  }
+  return "bg-[#ede7fb] text-[#6a4bc4]";
+}
 
-  const reports = [
-    {
-      id: 1,
-      type: "Harassment",
-      location: "Near University Gate",
-      time: "10 mins ago",
-      risk: "High",
-      color: "bg-red-100 text-red-700"
-    },
-    {
-      id: 2,
-      type: "Poor Street Lighting",
-      location: "Main Road",
-      time: "30 mins ago",
-      risk: "Medium",
-      color: "bg-yellow-100 text-yellow-700"
-    },
-    {
-      id: 3,
-      type: "Suspicious Activity",
-      location: "City Park",
-      time: "1 hour ago",
-      risk: "Low",
-      color: "bg-green-100 text-green-700"
-    }
-  ];
-
+function ReportsCard({ reports = [] }) {
   return (
-    <div className="bg-white rounded-2xl shadow-lg p-6 mt-8">
-
-      <h2 className="text-2xl font-bold text-gray-800 mb-6">
-        🚨 Recent Community Reports
-      </h2>
-
-      <div className="space-y-4">
-
-        {reports.map((report) => (
-
-          <div
-            key={report.id}
-            className="border rounded-xl p-4 hover:shadow-md transition"
-          >
-
-            <div className="flex justify-between items-center">
-
-              <div className="flex items-center gap-3">
-
-                <FaExclamationTriangle className="text-red-500 text-xl" />
-
-                <h3 className="font-semibold">
-                  {report.type}
-                </h3>
-
-              </div>
-
-              <span
-                className={`px-3 py-1 rounded-full text-sm font-semibold ${report.color}`}
-              >
-                {report.risk}
-              </span>
-
-            </div>
-
-            <p className="flex items-center gap-2 text-gray-600 mt-3">
-              <FaMapMarkerAlt />
-              {report.location}
-            </p>
-
-            <p className="flex items-center gap-2 text-gray-500 mt-2">
-              <FaClock />
-              {report.time}
-            </p>
-
+    <section className="glass-card rounded-3xl p-6">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#ede7fb] text-[#6a4bc4]">
+            <FiAlertTriangle className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 className="text-lg font-bold text-[#2a212f]">Recent Safety Reports</h2>
+            <p className="text-xs text-[#7c7083]">Community-submitted notes</p>
           </div>
+        </div>
 
-        ))}
-
+        <Link
+          to="/reports"
+          className="text-xs font-semibold text-[#6a4bc4] hover:underline"
+        >
+          View all
+        </Link>
       </div>
 
-    </div>
+      {reports.length === 0 ? (
+        <div className="mt-5 rounded-2xl border border-dashed border-[#b79ced]/50 bg-[#f5f2fd]/55 p-5 text-center">
+          <p className="text-sm text-[#5d5164]">
+            No community safety reports yet. Pin an observation on the map to help others nearby.
+          </p>
+          <Link
+            to="/map"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#ede7fb] px-4 py-2 text-xs font-semibold text-[#6a4bc4] hover:bg-[#e1d8fa] transition-colors"
+          >
+            <FiMapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Open Safety Map</span>
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-5 space-y-3">
+          {reports.slice(0, 3).map((report) => {
+            const isSafe = report.type === "safe" || report.severity === "Safe";
+            return (
+              <div
+                key={report.id}
+                className="rounded-2xl border border-[#d4b8c6]/35 bg-white/80 p-3.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    {isSafe ? (
+                      <FiCheckCircle className="h-4 w-4 shrink-0 text-[#2a6ea6]" aria-hidden="true" />
+                    ) : (
+                      <FiAlertTriangle className="h-4 w-4 shrink-0 text-[#c8507d]" aria-hidden="true" />
+                    )}
+                    <h3 className="truncate text-sm font-semibold text-[#2a212f]">
+                      {report.category || (isSafe ? "Well-Lit / Safe Zone" : "Safety Concern")}
+                    </h3>
+                  </div>
+
+                  <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${severityBadge(report)}`}>
+                    {report.severity || (isSafe ? "Safe" : "Medium")}
+                  </span>
+                </div>
+
+                <p className="mt-1.5 line-clamp-2 text-xs text-[#5d5164]">
+                  {report.description}
+                </p>
+
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-[#7c7083]">
+                  <span className="inline-flex items-center gap-1">
+                    <FiMapPin className="h-3 w-3" aria-hidden="true" />
+                    {report.location || "Pinned location"}
+                  </span>
+                  {report.reportedAt && (
+                    <span className="inline-flex items-center gap-1">
+                      <FiClock className="h-3 w-3" aria-hidden="true" />
+                      {new Date(report.reportedAt).toLocaleDateString()}
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }
 

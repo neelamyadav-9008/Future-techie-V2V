@@ -1,43 +1,99 @@
 const express = require("express");
+const { isDbConnected } = require("../config/db");
+const Contact = require("../models/Contact");
 
 const router = express.Router();
 
-// Temporary storage
-let contacts = [];
+// Fallback in-memory storage when MongoDB is unavailable
+let memoryContacts = [];
+
+function normalizeContact(doc) {
+  return {
+    id: doc._id ? String(doc._id) : doc.id,
+    name: doc.name,
+    phone: doc.phone,
+    relation: doc.relation || doc.relationship || "Trusted contact",
+    relationship: doc.relation || doc.relationship || "Trusted contact",
+  };
+}
 
 // Add Contact
-router.post("/add", (req, res) => {
-  const { name, phone, relation } = req.body;
+router.post("/add", async (req, res) => {
+  try {
+    const { name, phone, relation, relationship, userId } = req.body;
 
-  const contact = {
-    id: contacts.length + 1,
-    name,
-    phone,
-    relation,
-  };
+    if (!name || !phone) {
+      return res.status(400).json({ message: "Contact name and phone are required." });
+    }
 
-  contacts.push(contact);
+    const rel = (relation || relationship || "Trusted contact").trim();
 
-  res.status(201).json({
-    message: "Contact Added Successfully",
-    contact,
-  });
+    if (isDbConnected()) {
+      const created = await Contact.create({
+        userId: userId || "guest",
+        name: name.trim(),
+        phone: phone.trim(),
+        relation: rel,
+      });
+
+      const contact = normalizeContact(created);
+      return res.status(201).json({
+        message: "Contact Added Successfully",
+        contact,
+      });
+    }
+
+    const contact = {
+      id: Date.now(),
+      name: name.trim(),
+      phone: phone.trim(),
+      relation: rel,
+      relationship: rel,
+    };
+
+    memoryContacts.push(contact);
+
+    return res.status(201).json({
+      message: "Contact Added Successfully",
+      contact,
+    });
+  } catch (error) {
+    console.error("Add contact error:", error);
+    return res.status(500).json({ message: "Failed to add contact." });
+  }
 });
 
 // View All Contacts
-router.get("/", (req, res) => {
-  res.json(contacts);
+router.get("/", async (req, res) => {
+  try {
+    if (isDbConnected()) {
+      const contacts = await Contact.find().sort({ createdAt: -1 }).lean();
+      return res.json(contacts.map(normalizeContact));
+    }
+
+    return res.json(memoryContacts);
+  } catch (error) {
+    console.error("Fetch contacts error:", error);
+    return res.status(500).json({ message: "Failed to fetch contacts." });
+  }
 });
 
 // Delete Contact
-router.delete("/:id", (req, res) => {
-  const id = Number(req.params.id);
+router.delete("/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
 
-  contacts = contacts.filter((contact) => contact.id !== id);
+    if (isDbConnected()) {
+      await Contact.findByIdAndDelete(id).catch(() => null);
+      return res.json({ message: "Contact Deleted Successfully" });
+    }
 
-  res.json({
-    message: "Contact Deleted Successfully",
-  });
+    memoryContacts = memoryContacts.filter((contact) => String(contact.id) !== String(id));
+    return res.json({ message: "Contact Deleted Successfully" });
+  } catch (error) {
+    console.error("Delete contact error:", error);
+    return res.status(500).json({ message: "Failed to delete contact." });
+  }
 });
 
 module.exports = router;

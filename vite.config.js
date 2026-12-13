@@ -1,18 +1,17 @@
-
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import basicSsl from "@vitejs/plugin-basic-ssl";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [
     react(),
     tailwindcss(),
-    basicSsl(),
+    ...(command === "serve" ? [basicSsl()] : []),
   ],
   server: {
     https: true,
     host: "0.0.0.0",
   },
-  base: "/Future-techie-V2V/",
-});
+  base: process.env.VITE_BASE_PATH || "/",
+}));
