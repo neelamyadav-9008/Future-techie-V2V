@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FiArrowLeft, FiEye, FiEyeOff, FiLock, FiMail, FiAlertCircle } from "react-icons/fi";
 import API from "../api/api.js";
 import BrandMark from "../components/BrandMark.jsx";
 import { PageTransition } from "../components/MotionPrimitives.jsx";
 import { setStoredAuth } from "../services/safetyService.js";
+
+const AmbientPastelCanvas = lazy(() => import("../components/three/AmbientPastelCanvas.jsx"));
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -39,8 +41,11 @@ function Login() {
   }
 
   return (
-    <PageTransition className="min-h-screen flex flex-col justify-between px-4 py-8 sm:px-6">
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
+    <PageTransition className="relative min-h-screen flex flex-col justify-between px-4 py-8 sm:px-6">
+      <Suspense fallback={null}>
+        <AmbientPastelCanvas />
+      </Suspense>
+      <div className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between">
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#5d5164] hover:text-[#c8507d] transition-colors"
@@ -58,7 +63,7 @@ function Login() {
         </Link>
       </div>
 
-      <div className="mx-auto my-8 w-full max-w-md">
+      <div className="relative z-10 mx-auto my-8 w-full max-w-md">
         <form
           onSubmit={handleLogin}
           className="glass-card rounded-3xl p-7 sm:p-9"

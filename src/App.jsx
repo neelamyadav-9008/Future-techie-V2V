@@ -3,7 +3,7 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 
 import LandingPage from "./pages/LandingPage.jsx";
-import { SmoothScrollManager } from "./components/MotionPrimitives.jsx";
+import { ScrollProgressBar, SmoothScrollManager } from "./components/MotionPrimitives.jsx";
 
 const Login = lazy(() => import("./pages/login.jsx"));
 const Signup = lazy(() => import("./pages/signup.jsx"));
@@ -30,6 +30,7 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <SmoothScrollManager routeKey={location.pathname} />
+      <ScrollProgressBar />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<LandingPage />} />

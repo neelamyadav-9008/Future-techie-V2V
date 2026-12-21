@@ -13,11 +13,12 @@ import {
   FiAlertCircle,
 } from "react-icons/fi";
 import BrandMark from "../components/BrandMark.jsx";
-import { Reveal } from "../components/MotionPrimitives.jsx";
+import { ParallaxFloat, Reveal } from "../components/MotionPrimitives.jsx";
 import { useMotionPreference } from "../hooks/useMotionPreference.js";
 import { getStoredUser } from "../services/safetyService.js";
 
 const SafetyHeroCanvas = lazy(() => import("../components/three/SafetyHeroCanvas.jsx"));
+const AmbientPastelCanvas = lazy(() => import("../components/three/AmbientPastelCanvas.jsx"));
 
 function LandingPage() {
   const reducedMotion = useMotionPreference();
@@ -25,9 +26,12 @@ function LandingPage() {
 
   function scrollToSection(id) {
     const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    if (!el) return;
+    if (!reducedMotion && window.__sheShieldLenis) {
+      window.__sheShieldLenis.scrollTo(el, { offset: -76, duration: 1.05 });
+      return;
     }
+    el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
   }
 
   const coreFeatures = [
@@ -94,9 +98,12 @@ function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="relative min-h-screen flex flex-col">
+      <Suspense fallback={null}>
+        <AmbientPastelCanvas />
+      </Suspense>
       {/* Minimal Sticky Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[#d4b8c6]/30 bg-[#fffbf9]/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#d4b8c6]/25 bg-[#fffbf9]/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <Link to="/" aria-label="She Shield Home">
             <BrandMark />
@@ -163,7 +170,7 @@ function LandingPage() {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main className="relative z-10 flex-1">
         {/* Hero Section */}
         <section className="relative overflow-hidden px-4 pt-10 pb-16 sm:px-6 sm:pt-14 lg:pt-20 lg:pb-24">
           <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-12 lg:gap-8">
@@ -215,8 +222,8 @@ function LandingPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="relative rounded-3xl border border-[#d4b8c6]/40 bg-gradient-to-br from-white/85 via-[#f9dce8]/30 to-[#e3f1fd]/45 p-3 pastel-shadow sm:p-5">
+            <ParallaxFloat offset={14} className="lg:col-span-6">
+              <div className="relative rounded-3xl border border-[#d4b8c6]/35 bg-gradient-to-br from-white/85 via-[#f9dce8]/25 to-[#e3f1fd]/40 p-3 pastel-shadow sm:p-5">
                 <Suspense
                   fallback={
                     <div className="flex h-[340px] w-full items-center justify-center text-xs font-medium text-[#7c7083] sm:h-[430px]">
@@ -226,7 +233,7 @@ function LandingPage() {
                 >
                   <SafetyHeroCanvas />
                 </Suspense>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/80 px-4 py-2.5 text-xs text-[#5d5164] border border-[#d4b8c6]/30">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/80 px-4 py-2.5 text-xs text-[#5d5164] border border-[#d4b8c6]/25">
                   <span className="inline-flex items-center gap-2 font-medium">
                     <FiShield className="h-4 w-4 text-[#c8507d]" aria-hidden="true" />
                     Interactive 3D safety canopy — move cursor gently to explore
@@ -236,7 +243,7 @@ function LandingPage() {
                   </Link>
                 </div>
               </div>
-            </div>
+            </ParallaxFloat>
           </div>
         </section>
 
@@ -422,7 +429,7 @@ function LandingPage() {
       </main>
 
       {/* Minimal Footer */}
-      <footer className="border-t border-[#d4b8c6]/35 bg-white/60 px-4 py-8 sm:px-6">
+      <footer className="relative z-10 border-t border-[#d4b8c6]/25 bg-white/65 px-4 py-8 backdrop-blur-sm sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <BrandMark size="sm" />

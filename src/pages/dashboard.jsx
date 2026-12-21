@@ -9,6 +9,7 @@ import {
   FiArrowRight,
 } from "react-icons/fi";
 import MainLayout from "../layouts/mainlayout.jsx";
+import { Reveal } from "../components/MotionPrimitives.jsx";
 import ContactsCard from "../components/Dashboard/contactscard.jsx";
 import ReportsCard from "../components/Dashboard/Reportscard.jsx";
 import MapCard from "../components/Dashboard/mapcard.jsx";
@@ -147,15 +148,27 @@ function Dashboard() {
       {/* Main Bento Grid */}
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
-          <MapCard reports={reports} />
-          <ReportsCard reports={reports} />
+          <Reveal delay={0.04}>
+            <MapCard reports={reports} />
+          </Reveal>
+          <Reveal delay={0.08}>
+            <ReportsCard reports={reports} />
+          </Reveal>
         </div>
 
         <div className="space-y-6 lg:col-span-5">
-          <ContactsCard contacts={contacts} />
-          <SafetyCard contactsCount={contacts.length} backendHealth={backendHealth} />
-          <HospitalCard />
-          <PoliceCard />
+          <Reveal delay={0.06}>
+            <ContactsCard contacts={contacts} />
+          </Reveal>
+          <Reveal delay={0.1}>
+            <SafetyCard contactsCount={contacts.length} backendHealth={backendHealth} />
+          </Reveal>
+          <Reveal delay={0.12}>
+            <HospitalCard />
+          </Reveal>
+          <Reveal delay={0.14}>
+            <PoliceCard />
+          </Reveal>
         </div>
       </div>
     </MainLayout>

@@ -1,18 +1,24 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { FiHome, FiCompass, FiAlertCircle, FiMapPin } from "react-icons/fi";
 import Navbar from "../components/navbar.jsx";
 import Sidebar from "../components/Sidebar.jsx";
 import { PageTransition } from "../components/MotionPrimitives.jsx";
 
+const AmbientPastelCanvas = lazy(() => import("../components/three/AmbientPastelCanvas.jsx"));
+
 function MainLayout({ title, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="relative flex min-h-screen">
+      <Suspense fallback={null}>
+        <AmbientPastelCanvas />
+      </Suspense>
+
       <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <Navbar title={title} onMenuClick={() => setMobileOpen(true)} />
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-8 sm:py-8 lg:pb-10">

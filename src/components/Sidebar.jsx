@@ -123,7 +123,7 @@ function Sidebar({ mobileOpen = false, onClose }) {
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block lg:w-64 lg:shrink-0 border-r border-[#d4b8c6]/35 bg-white/70 backdrop-blur-md">
+      <aside className="relative z-20 hidden lg:block lg:w-64 lg:shrink-0 border-r border-[#d4b8c6]/28 bg-white/75 backdrop-blur-md">
         <div className="sticky top-0 h-screen">{navContent}</div>
       </aside>
 
